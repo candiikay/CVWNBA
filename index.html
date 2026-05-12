@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Machine Tries to See Caitlin Clark — A Computational Media Field Notebook</title>
+<meta name="description" content="An editorial record of trying to make a computer vision system reliably recognize Caitlin Clark in the final twelve seconds of an ESPN broadcast. May 2026." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ========================================================== -->
+<!-- MASTHEAD (top of page, full-width)                         -->
+<!-- ========================================================== -->
+<header class="masthead">
+  <div class="masthead__left">
+    <span class="masthead__folio">№ 01 — May 2026</span>
+    <span class="masthead__divider">·</span>
+    <span class="masthead__category">A Research Project</span>
+  </div>
+  <div class="masthead__center">A Computational Media Field Notebook</div>
+  <div class="masthead__right">
+    <a href="#colophon">Colophon</a>
+    <span class="masthead__divider">·</span>
+    <a href="assets/the-machine-tries.pdf">PDF</a>
+  </div>
+</header>
+
+<!-- ========================================================== -->
+<!-- BROADSHEET — left nav rail + main spread                   -->
+<!-- ========================================================== -->
+<div class="broadsheet">
+
+  <!-- LEFT RAIL: sticky navigation + abstract -->
+  <aside class="rail">
+    <div class="rail__inner">
+      <p class="rail__lead">
+        An investigation into computer vision, identity recognition, and
+        attention systems in sports media.
+      </p>
+
+      <nav class="toc" aria-label="Sections">
+        <ol>
+          <li><a href="#attempt"><span class="toc__num">01</span><span class="toc__label">The Attempt</span></a></li>
+          <li><a href="#footage"><span class="toc__num">02</span><span class="toc__label">The Footage &amp; the Cut</span></a></li>
+          <li><a href="#experiments"><span class="toc__num">03</span><span class="toc__label">Six Ways to Miss</span></a></li>
+          <li><a href="#research"><span class="toc__num">04</span><span class="toc__label">Why It's So Hard</span></a></li>
+          <li><a href="#vs"><span class="toc__num">05</span><span class="toc__label">Human vs Machine</span></a></li>
+          <li><a href="#learned"><span class="toc__num">06</span><span class="toc__label">What I Learned</span></a></li>
+        </ol>
+      </nav>
+
+      <p class="rail__note">
+        The machine sees only pixels.<br>
+        We see a story.
+      </p>
+
+      <div class="rail__tools">
+        <span>tools</span>
+        <ul>
+          <li>FFmpeg</li>
+          <li>Python 3.11</li>
+          <li>OpenCV</li>
+          <li>YOLOv8</li>
+          <li>Tesseract OCR</li>
+          <li>DeepSORT-style</li>
+        </ul>
+      </div>
+
+      <div class="rail__by">
+        Candace Stewart<br>
+        <a href="mailto:candace.keenya@gmail.com">candace.keenya@gmail.com</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN SPREAD -->
+  <main class="spread">
+
+    <!-- ====================================================== -->
+    <!-- HERO BLOCK — title + image side-by-side, compact       -->
+    <!-- ====================================================== -->
+    <section class="hero" id="top">
+      <div class="hero__title-block">
+        <h1 class="hero__title">
+          The Machine<br>
+          Tries to See<br>
+          <em>Caitlin Clark.</em>
+        </h1>
+        <p class="hero__deck">
+          Twelve seconds of basketball, one player, and a laptop. A record of
+          trying to make computer vision reliably find Caitlin Clark in the
+          final possession of Indiana Fever vs. Dallas Wings — and what
+          every model I could actually run did instead.
+        </p>
+        <div class="hero__byline">
+          <span>By Candace Stewart</span>
+          <span>·</span>
+          <time>May 12, 2026</time>
+        </div>
+      </div>
+
+      <figure class="hero__figure">
+        <video class="hero__video" autoplay muted loop playsinline poster="assets/stills/hero-still.jpg">
+          <source src="assets/video/hero-loop.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          <span class="figcap__num">FIG. 0</span>
+          The final possession. Indiana 104, Dallas 107, 1.6 seconds.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 01 — THE ATTEMPT                               -->
+    <!-- ====================================================== -->
+    <section class="section section--attempt" id="attempt">
+      <header class="section__head">
+        <span class="section__num">01</span>
+        <h2 class="section__title">The Attempt</h2>
+        <span class="section__rule"></span>
+      </header>
+
+      <div class="section__grid section__grid--attempt">
+
+        <div class="col col--prose">
+          <p class="dropcap">
+            I wanted the machine to do one specific thing: watch the final
+            twelve seconds of an ESPN broadcast and reliably find Caitlin
+            Clark inside the frame. Not classify the sport. Not box every
+            player. Not summarize the game. Find <em>this</em> player, in
+            <em>this</em> possession, every frame.
+          </p>
+          <p>
+            Indiana down by three with 1.6 seconds on the clock, Clark with
+            the ball, Dallas closing. A human watching the broadcast knows
+            exactly where to look. The cameras know. The announcers say her
+            name. The crowd knows.
+          </p>
+          <blockquote class="pullquote">
+            Can a computer reliably recognize Caitlin Clark in compressed
+            broadcast footage?
+          </blockquote>
+          <p>
+            The answer turned out to be: sometimes. Briefly. Often the
+            machine loses her in the same frame it found her. What follows
+            is six experiments — five failures, one partial success — and a
+            reflection on the limits of consumer-grade computer vision when
+            you actually try to use it on something you care about.
+          </p>
+        </div>
+
+        <figure class="col col--figure-main">
+          <img src="assets/stills/caitlin-last-possession.jpg" alt="Caitlin Clark in the red Indiana #22 jersey holding the basketball, with Dallas defenders closing in the final seconds." loading="lazy">
+          <figcaption>
+            <span class="figcap__num">FIG. 1.1</span>
+            <span>Caitlin Clark (red, #22), bringing the ball up with Dallas converging. A human sees Clark instantly. The machine sees pixels.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="col col--figure-aside">
+          <img src="assets/stills/caitlin-tracked.jpg" alt="The same possession with a yellow CAITLIN CLARK tracking box drawn on her by one of the trackers." loading="lazy">
+          <figcaption>
+            <span class="figcap__num">FIG. 1.2</span>
+            <span>The same frame as seen by one of the trackers — found her here, would lose her eight frames later.</span>
+          </figcaption>
+        </figure>
+
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 02 — THE FOOTAGE AND THE CUT                   -->
+    <!-- ====================================================== -->
+    <section class="section section--footage" id="footage">
+      <header class="section__head">
+        <span class="section__num">02</span>
+        <h2 class="section__title">The Footage &amp; the Cut</h2>
+        <span class="section__rule"></span>
+      </header>
+
+      <div class="section__grid section__grid--footage">
+
+        <div class="col col--prose">
+          <p>
+            Before any tracking was attempted there was a small piece of
+            method work. I did not have a clean broadcast-grade feed. I
+            had a YouTube upload of the ESPN broadcast, played back in a
+            browser on my laptop. I screen-recorded it with QuickTime — chrome
+            bar, address bar, premium notification badge, all of it
+            included in the capture — and then everything that happened
+            next happened locally, in the terminal, with FFmpeg.
+          </p>
+          <p>
+            FFmpeg was the first stage of the experiment, not an aesthetic
+            afterthought. None of the cinematic adjustments made Clark more
+            legible to a YOLOv8 detector. What changed was only what I saw.
+            The detectors were unmoved.
+          </p>
+        </div>
+
+        <ol class="col col--method method-list">
+          <li><strong>Crop</strong> the browser chrome out of the recording so only the broadcast remained.</li>
+          <li><strong>Adjust quality</strong> — soft contrast curve, slight desaturation, denoising — to give downstream detectors a cleaner image.</li>
+          <li><strong>Slow</strong> the final possession to <span class="num">0.5×</span> — twice as many frames to find Clark in.</li>
+          <li><strong>Trim</strong> to roughly the last twelve seconds, which was the only part of the game I needed to see.</li>
+        </ol>
+
+        <figure class="col col--figure-main">
+          <img src="assets/stills/after-grade.jpg" alt="A cinematic close-up frame from the final cut: the back of Caitlin Clark's #22 Indiana jersey, score graphic reading Dallas 107 Indiana 104, 1.6 seconds." loading="lazy">
+          <figcaption>
+            <span class="figcap__num">FIG. 2.1</span>
+            <span>A frame from <code>last_shot_cinematic.mp4</code> — the single input every tracker received.</span>
+          </figcaption>
+        </figure>
+
+        <details class="col col--code code">
+          <summary>
+            <span class="code__lang">bash</span>
+            <span class="code__title">cinematic.sh — the actual FFmpeg pipeline</span>
+            <span class="code__expand">expand ↓</span>
+          </summary>
+<pre><code># 1. Crop the browser chrome out of the QuickTime screen recording
+ffmpeg -i footage/raw_recording.mov \
+  -vf "crop=1600:900:160:90" \
+  -c:v libx264 -crf 18 -preset slow -an \
+  exports/clean_crop.mp4
+
+# 2. Slow the final possession to 0.5× and add a soft contrast curve
+ffmpeg -i exports/clean_crop.mp4 \
+  -filter:v "setpts=2.0*PTS, eq=contrast=1.08:saturation=0.85:gamma=0.96" \
+  -an exports/last_shot_slow.mp4
+
+# 3. Final cinematic master — the single input every tracker received
+ffmpeg -i exports/last_shot_slow.mp4 \
+  -vf "curves=preset=darker, vignette=PI/6, hqdn3d=2:1:6:6" \
+  -c:v libx264 -crf 20 -preset slow \
+  exports/last_shot_cinematic.mp4</code></pre>
+        </details>
+
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 03 — SIX WAYS TO MISS                          -->
+    <!-- ====================================================== -->
+    <section class="section section--experiments" id="experiments">
+      <header class="section__head">
+        <span class="section__num">03</span>
+        <h2 class="section__title">Six Ways to Miss One Player</h2>
+        <span class="section__rule"></span>
+      </header>
+
+      <p class="section__lede">
+        My first instinct was to track the ball — if the ball is on screen,
+        she is on screen. When that failed I tried silhouette, jersey color,
+        jersey number, then giving up and pointing at her with a mouse.
+        Six experiments. Five failures and one partial success.
+      </p>
+
+      <!-- THUMBNAIL STRIP — newspaper-style overview row -->
+      <div class="exp-strip">
+        <a class="exp-strip__item" href="#exp-01">
+          <span class="exp-strip__num">01</span>
+          <img src="assets/stills/exp-ball.jpg" alt="">
+          <span class="exp-strip__label">Follow the Ball</span>
+          <span class="exp-strip__verdict tag tag--failed">failed</span>
+        </a>
+        <a class="exp-strip__item" href="#exp-02">
+          <span class="exp-strip__num">02</span>
+          <img src="assets/stills/exp-ball.jpg" alt="">
+          <span class="exp-strip__label">YOLO Sports Ball</span>
+          <span class="exp-strip__verdict tag tag--failed">failed</span>
+        </a>
+        <a class="exp-strip__item" href="#exp-03">
+          <span class="exp-strip__num">03</span>
+          <img src="assets/stills/exp-manual.jpg" alt="">
+          <span class="exp-strip__label">Just Point at Her</span>
+          <span class="exp-strip__verdict tag tag--failed">failed</span>
+        </a>
+        <a class="exp-strip__item exp-strip__item--featured" href="#exp-04">
+          <span class="exp-strip__num">04</span>
+          <img src="assets/stills/exp-failed-ocr.jpg" alt="">
+          <span class="exp-strip__label">Read the Number</span>
+          <span class="exp-strip__verdict tag tag--failed">failed</span>
+        </a>
+        <a class="exp-strip__item" href="#exp-05">
+          <span class="exp-strip__num">05</span>
+          <img src="assets/stills/exp-pose.jpg" alt="">
+          <span class="exp-strip__label">Tell Her By Color</span>
+          <span class="exp-strip__verdict tag tag--failed">failed</span>
+        </a>
+        <a class="exp-strip__item" href="#exp-06">
+          <span class="exp-strip__num">06</span>
+          <img src="assets/stills/exp-persistent.jpg" alt="">
+          <span class="exp-strip__label">Keep the Same ID</span>
+          <span class="exp-strip__verdict tag tag--partial">partial</span>
+        </a>
+      </div>
+
+      <!-- INDIVIDUAL EXPERIMENT CARDS -->
+      <article class="exp" id="exp-01">
+        <header class="exp__head">
+          <span class="exp__num">EXP. 01</span>
+          <h3 class="exp__title">Follow the Ball</h3>
+          <span class="exp__file">python/ball_tracker.py</span>
+        </header>
+        <div class="exp__body">
+          <div class="exp__video" style="--poster: url('assets/stills/exp-ball.jpg')">
+            <video controls muted loop playsinline preload="metadata" poster="assets/stills/exp-ball.jpg" data-autoplay>
+              <source src="assets/video/exp-ball-tracking.mp4" type="video/mp4">
+            </video>
+            <img class="exp__video__print" src="assets/stills/exp-ball.jpg" alt="" aria-hidden="true">
+          </div>
+          <div class="exp__notes">
+            <p><span class="tag tag--worked">worked</span> Orange-pixel thresholding finds the ball when it is high in frame and lit.</p>
+            <p><span class="tag tag--failed">failed</span> The trail snaps to a referee's shoe, an audience member's hair, the painted ESPN graphic.</p>
+            <p><span class="tag tag--why">why</span> The basketball is fewer than 400 pixels per frame, and its color overlaps with skin, leather, and broadcast overlays.</p>
+          </div>
+        </div>
+        <details class="code">
+          <summary><span class="code__lang">python</span><span class="code__title">ball_tracker.py — HSV thresholding</span><span class="code__expand">expand ↓</span></summary>
+<pre><code>hsv = cv2.cvtColor(search_frame, cv2.COLOR_BGR2HSV)
+
+# Basketball-ish orange range
+lower_ball = np.array([5, 100, 100])
+upper_ball = np.array([20, 255, 255])
+
+mask = cv2.inRange(hsv, lower_ball, upper_ball)
+mask = cv2.erode(mask, None, iterations=2)
+mask = cv2.dilate(mask, None, iterations=2)
+
+contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+for c in contours:
+    area = cv2.contourArea(c)
+    if 80 &lt; area &lt; 700:                   # 400 px isn't much to bet on
+        ((x, y), radius) = cv2.minEnclosingCircle(c)</code></pre>
+        </details>
+      </article>
+
+      <article class="exp" id="exp-02">
+        <header class="exp__head">
+          <span class="exp__num">EXP. 02</span>
+          <h3 class="exp__title">Let YOLO Find the Ball</h3>
+          <span class="exp__file">python/yolo_ball_tracker.py</span>
+        </header>
+        <div class="exp__body">
+          <div class="exp__video" style="--poster: url('assets/stills/exp-ball.jpg')">
+            <video controls muted loop playsinline preload="metadata" poster="assets/stills/exp-ball.jpg" data-autoplay>
+              <source src="assets/video/exp-ball-tracking.mp4" type="video/mp4">
+            </video>
+            <img class="exp__video__print" src="assets/stills/exp-ball.jpg" alt="" aria-hidden="true">
+          </div>
+          <div class="exp__notes">
+            <p><span class="tag tag--worked">worked</span> YOLOv8n's "sports&nbsp;ball" class fires consistently when the ball is unoccluded.</p>
+            <p><span class="tag tag--failed">failed</span> During a contested rebound the ball disappears for 40+ frames. The tracker has no notion the same ball still exists between detections.</p>
+            <p><span class="tag tag--why">why</span> Single-shot detectors are stateless. Without an explicit tracker, every frame is the model meeting the ball for the first time.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="exp" id="exp-03">
+        <header class="exp__head">
+          <span class="exp__num">EXP. 03</span>
+          <h3 class="exp__title">Just Point at Her</h3>
+          <span class="exp__file">python/manual_lock_tracker.py</span>
+        </header>
+        <div class="exp__body">
+          <div class="exp__video" style="--poster: url('assets/stills/exp-manual.jpg')">
+            <video controls muted loop playsinline preload="metadata" poster="assets/stills/exp-manual.jpg" data-autoplay>
+              <source src="assets/video/exp-manual-lock.mp4" type="video/mp4">
+            </video>
+            <img class="exp__video__print" src="assets/stills/exp-manual.jpg" alt="" aria-hidden="true">
+          </div>
+          <div class="exp__notes">
+            <p><span class="tag tag--worked">worked</span> A hand-initialized CSRT tracker held Clark across ~90 frames of clear court.</p>
+            <p><span class="tag tag--failed">failed</span> The box drifted into a Dallas defender during a screen, locked there, and never came back.</p>
+            <p><span class="tag tag--why">why</span> Single-target trackers have no concept of <em>identity</em> — only of "the appearance patch from the previous frame."</p>
+          </div>
+        </div>
+        <details class="code">
+          <summary><span class="code__lang">python</span><span class="code__title">manual_lock_tracker.py — CSRT on a hand-drawn box</span><span class="code__expand">expand ↓</span></summary>
+<pre><code>ret, frame = cap.read()
+
+# LOCK ON CAITLIN — coordinates picked by eye, not by the model
+bbox = (650, 350, 250, 400)
+
+tracker = cv2.TrackerCSRT_create()
+tracker.init(frame, bbox)
+
+while True:
+    ret, frame = cap.read()
+    if not ret: break
+    success, box = tracker.update(frame)   # no notion of "still her"
+    if success:
+        x, y, w, h = [int(v) for v in box]
+        cv2.rectangle(frame, (x,y), (x+w,y+h), (35,190,255), 4)
+        cv2.putText(frame, "CAITLIN CLARK", (x, y-15), ...)</code></pre>
+        </details>
+      </article>
+
+      <article class="exp exp--featured" id="exp-04">
+        <header class="exp__head">
+          <span class="exp__num">EXP. 04</span>
+          <h3 class="exp__title">Read the Number on Her Back</h3>
+          <span class="exp__file">debug_detection.py · Tesseract</span>
+        </header>
+        <div class="exp__body">
+          <div class="exp__video" style="--poster: url('assets/stills/exp-failed-ocr.jpg')">
+            <video controls muted loop playsinline preload="metadata" poster="assets/stills/exp-failed-ocr.jpg" data-autoplay>
+              <source src="assets/video/exp-failed-ocr.mp4" type="video/mp4">
+            </video>
+            <img class="exp__video__print" src="assets/stills/exp-failed-ocr.jpg" alt="" aria-hidden="true">
+          </div>
+          <div class="exp__notes">
+            <blockquote class="pullquote pullquote--inset">
+              The jersey reads <code>B</code>, then <code>8</code>, then <code>0</code>, then nothing at all, depending on the frame.
+            </blockquote>
+            <p><span class="tag tag--worked">worked</span> On three isolated frames the OCR returned the correct string <code>22</code>.</p>
+            <p><span class="tag tag--failed">failed</span> Across the other 2,098 frames it returned <code>B</code>, <code>8</code>, <code>0</code>, <code>2B</code>, <code>?2</code>, <code>23</code>, <code>2</code>, and once the literal text <code>FEVER</code> — read from the chest, not the number.</p>
+            <p><span class="tag tag--failed">failed</span> When Clark turned away from the camera, the OCR confidently read the <em>opponent's</em> number off the back of the next jersey over.</p>
+            <p><span class="tag tag--why">why</span> Broadcast compression destroys exactly the high-frequency detail a character classifier needs.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="exp" id="exp-05">
+        <header class="exp__head">
+          <span class="exp__num">EXP. 05</span>
+          <h3 class="exp__title">Tell Her By Color</h3>
+          <span class="exp__file">python/pose_pressure_tracker.py</span>
+        </header>
+        <div class="exp__body">
+          <div class="exp__video" style="--poster: url('assets/stills/exp-pose.jpg')">
+            <video controls muted loop playsinline preload="metadata" poster="assets/stills/exp-pose.jpg" data-autoplay>
+              <source src="assets/video/exp-pose-pressure.mp4" type="video/mp4">
+            </video>
+            <img class="exp__video__print" src="assets/stills/exp-pose.jpg" alt="" aria-hidden="true">
+          </div>
+          <div class="exp__notes">
+            <p><span class="tag tag--worked">worked</span> Pose-keypoint distances between the brightest red player and the nearest blue player produce a usable "pressure" signal.</p>
+            <p><span class="tag tag--failed">failed</span> The brightest red blob is sometimes the team logo at center court, or the Indiana bench, or a Fever fan in row two.</p>
+            <p><span class="tag tag--why">why</span> Naïve color classification is what you fall back to when re-identification is too expensive to run frame-by-frame.</p>
+          </div>
+        </div>
+        <details class="code">
+          <summary><span class="code__lang">python</span><span class="code__title">pose_pressure_tracker.py — team by color average</span><span class="code__expand">expand ↓</span></summary>
+<pre><code># COLOR DETECTION
+avg = np.mean(crop, axis=(0,1))
+b, g, r = avg
+
+team = None
+if r &gt; b + 25:   team = "fever"
+elif b &gt; r + 25: team = "dallas"
+
+# the "biggest red box on screen" gets named CAITLIN CLARK.
+# this is not a joke.
+fever_players = [p for p in players if p["team"] == "fever"]
+caitlin = max(fever_players, key=lambda p: p["area"])</code></pre>
+        </details>
+      </article>
+
+      <article class="exp" id="exp-06">
+        <header class="exp__head">
+          <span class="exp__num">EXP. 06</span>
+          <h3 class="exp__title">Keep the Same ID On Her</h3>
+          <span class="exp__file">python/deepsort_style_tracker.py</span>
+        </header>
+        <div class="exp__body">
+          <div class="exp__video" style="--poster: url('assets/stills/exp-persistent.jpg')">
+            <video controls muted loop playsinline preload="metadata" poster="assets/stills/exp-persistent.jpg" data-autoplay>
+              <source src="assets/video/exp-persistent-identity.mp4" type="video/mp4">
+            </video>
+            <img class="exp__video__print" src="assets/stills/exp-persistent.jpg" alt="" aria-hidden="true">
+          </div>
+          <div class="exp__notes">
+            <p><span class="tag tag--worked">worked</span> A homemade distance-matching tracker keeps a consistent integer ID across most of the possession.</p>
+            <p><span class="tag tag--failed">failed</span> During the off-ball screen, the ID Clark was carrying jumps to a teammate. Clark becomes ID 7, then ID 11, then ID 3.</p>
+            <p><span class="tag tag--why">why</span> Without a learned appearance embedding (the "deep" in DeepSORT) the matcher only has spatial proximity to go on.</p>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 04 — WHY IT'S SO HARD                          -->
+    <!-- ====================================================== -->
+    <section class="section section--research" id="research">
+      <header class="section__head">
+        <span class="section__num">04</span>
+        <h2 class="section__title">Why It's So Hard</h2>
+        <span class="section__rule"></span>
+      </header>
+
+      <div class="section__grid section__grid--research">
+
+        <div class="col col--prose">
+          <p>
+            After the sixth failure I stopped writing code and went looking
+            for whether this was just me, or whether it was a known
+            problem. The rabbit hole I had spent two days falling
+            down — ball tracking, jersey-color classification,
+            jersey-number OCR, single-target correlation, identity
+            matching — turns out to be exactly the territory the
+            computer-vision literature names as open problems. The failure
+            modes have specific names.
+          </p>
+          <p>
+            Professional sports tracking pipelines — Second Spectrum, Stats
+            Perform, Hawk-Eye — do not see ESPN. They see calibrated,
+            multi-camera arena rigs running at 120&nbsp;fps with known
+            intrinsics, court lines as fiducial markers, and models trained
+            on the specific teams playing. This project sees a 1600×900
+            H.264 screen recording of a YouTube embed. The gap between
+            these two regimes is most of the answer.
+          </p>
+        </div>
+
+        <div class="col col--terms">
+          <dl class="terms">
+            <dt>Occlusion</dt><dd>One player passes in front of another; bounding box stretches; identity gets absorbed by whichever target sat in the larger pixel area.</dd>
+            <dt>Re-identification</dt><dd>After an occlusion or a cut, recognizing the player who just re-entered the frame is the same one who left. Solved with appearance embeddings trained on millions of cropped player examples. This project does not have one.</dd>
+            <dt>Multi-Object Tracking</dt><dd>Compounds occlusion and re-id across ten people on a court at once.</dd>
+            <dt>Compression Artifacts</dt><dd>Erase exactly the high-frequency detail (jersey numbers, face shape, eye position) that embeddings rely on.</dd>
+            <dt>Motion Blur</dt><dd>Erases it again.</dd>
+            <dt>Arena Calibration</dt><dd>Pro rigs assume known camera intrinsics and court fiducials. ESPN is not pro rigs.</dd>
+          </dl>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 05 — HUMAN VS MACHINE                          -->
+    <!-- ====================================================== -->
+    <section class="section section--vs" id="vs">
+      <header class="section__head">
+        <span class="section__num">05</span>
+        <h2 class="section__title">Human vs Machine</h2>
+        <span class="section__rule"></span>
+      </header>
+
+      <p class="section__lede">
+        Place a human and a YOLOv8 detector in front of the same frame.
+        They report different worlds.
+      </p>
+
+      <div class="section__grid section__grid--vs">
+
+        <div class="col col--vs-human">
+          <h3>The Human Sees</h3>
+          <ul>
+            <li>a narrative — who has the ball, who is favored</li>
+            <li>a memory — every previous possession she has played</li>
+            <li>a context — the score, the time, the stakes</li>
+            <li>a body language — the way Clark plants before a pull-up</li>
+            <li>a fame — the cameras keep cutting to her face</li>
+            <li>an expectation — the next shot is hers, probably</li>
+            <li>an emotion — pulling for, or against, an outcome</li>
+            <li>a selective attention — the rest of the frame falls away</li>
+          </ul>
+        </div>
+
+        <figure class="col col--vs-figure">
+          <img src="assets/stills/atmospheric-02.jpg" alt="Close-up of Caitlin Clark from behind, her ponytail and #22 jersey visible, with the ESPN score bug reading 107-104 with 1.6 seconds left." loading="lazy">
+          <figcaption>
+            <span class="figcap__num">FIG. 5.1</span>
+            <span>The same frame, twice. Once as Caitlin Clark in the last seconds of a game. Once as a tensor of shape <code>(900, 1600, 3)</code>.</span>
+          </figcaption>
+        </figure>
+
+        <div class="col col--vs-machine">
+          <h3>The Machine Sees</h3>
+          <ul>
+            <li>pixels — three channels, 8 bits each</li>
+            <li>motion vectors — between two adjacent compressed frames</li>
+            <li>bounding boxes — class <code>person</code>, confidence <code>0.81</code></li>
+            <li>track IDs — integers reassigned every time it loses the thread</li>
+            <li>color histograms — red-mean minus blue-mean, in BGR</li>
+            <li>confidence scores — <code>0.73</code>, <code>0.61</code>, <code>0.44</code></li>
+            <li>frame continuity — within a 160-pixel radius and 1/60th of a second</li>
+            <li>object persistence — none, unless explicitly engineered in</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 06 — WHAT I LEARNED                            -->
+    <!-- ====================================================== -->
+    <section class="section section--learned" id="learned">
+      <header class="section__head">
+        <span class="section__num">06</span>
+        <h2 class="section__title">What I Learned</h2>
+        <span class="section__rule"></span>
+      </header>
+
+      <div class="learned">
+        <p class="learned__line">
+          Humans recognize Caitlin Clark instantly through context, memory,
+          expectation, and narrative.
+        </p>
+        <p class="learned__line learned__line--em">
+          The machine sees unstable arrangements of pixels<br>moving through time.
+        </p>
+        <p class="learned__line">
+          All of these experiments ran locally, in the terminal, on a
+          laptop I bought for myself. No cloud-scale training, no
+          proprietary tracking stack, no calibrated arena rig. Only public
+          models, pretrained weights, and FFmpeg.
+        </p>
+        <p class="learned__line">
+          With large language models there is a comforting illusion of
+          control. In computer vision the feeling is the opposite. I am
+          almost entirely at the mercy of pretrained weights and brittle
+          pipelines, and the thing I want them to do —
+          <em>find this one player in this one possession</em> — sits
+          just past where they reliably work.
+        </p>
+        <p class="learned__line">
+          An LLM can describe these failures, summarize the logs, annotate
+          this page. It cannot solve the underlying perception problem of
+          tracking one player through compressed broadcast video on a
+          laptop. The gap between the two is the most interesting thing I
+          took away, and probably the place where the growth still has to
+          happen.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ========================================================== -->
+<!-- COLOPHON                                                   -->
+<!-- ========================================================== -->
+<footer class="colophon" id="colophon">
+  <div class="colophon__inner">
+    <h2 class="colophon__h">Colophon</h2>
+    <div class="colophon__grid">
+      <div class="colophon__row"><span class="colophon__label">title</span><span>The Machine Tries to See Caitlin Clark</span></div>
+      <div class="colophon__row"><span class="colophon__label">subtitle</span><span>A computational media field notebook</span></div>
+      <div class="colophon__row"><span class="colophon__label">by</span><span>Candace Stewart · candace.keenya@gmail.com</span></div>
+      <div class="colophon__row"><span class="colophon__label">dates</span><span>recorded May 2026 · published May 12, 2026</span></div>
+      <div class="colophon__row"><span class="colophon__label">footage</span><span>YouTube upload of ESPN broadcast — Indiana Fever vs Dallas Wings, final possession (107–104, 1.6 s remaining)</span></div>
+      <div class="colophon__row"><span class="colophon__label">tools</span><span>FFmpeg · Python 3.11 · OpenCV · Ultralytics YOLOv8 · Tesseract OCR · DeepSORT-style ID matcher</span></div>
+      <div class="colophon__row"><span class="colophon__label">hardware</span><span>Apple M1, CPU inference, no GPU — all local, all terminal</span></div>
+      <div class="colophon__row"><span class="colophon__label">typeface</span><span>EB Garamond (body) · JetBrains Mono (annotations)</span></div>
+      <div class="colophon__row"><span class="colophon__label">download</span><span><a href="assets/the-machine-tries.pdf">PDF, print edition (A4)</a></span></div>
+    </div>
+    <p class="colophon__note">
+      Research-and-art piece. Not endorsed by the WNBA, ESPN, the Indiana
+      Fever, the Dallas Wings, or Caitlin Clark. Footage used under fair
+      use for media-studies commentary on computer vision systems.
+    </p>
+  </div>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>

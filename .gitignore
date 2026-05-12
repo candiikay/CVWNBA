@@ -1,0 +1,8 @@
+.vercel
+.DS_Store
+
+# Local verification artifacts
+verify-*.png
+verify-*.pdf
+pdf-page-*.png
+*.log
